@@ -1,0 +1,922 @@
+{
+  "name": "66010916009-WorkFlow 1 — Exam Pass → Certificate Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1BWkUZYY0nwSEvTb4g4UmHE3vhCVgHbRxnsCDjk3xEjg",
+          "mode": "list",
+          "cachedResultName": "แบบทดสอบ ปัญญาประดิษฐ์ทางธุรกิจดิจิทัล   (สำหรับระบบ Certificate)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1BWkUZYY0nwSEvTb4g4UmHE3vhCVgHbRxnsCDjk3xEjg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1800253358,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1BWkUZYY0nwSEvTb4g4UmHE3vhCVgHbRxnsCDjk3xEjg/edit#gid=1800253358"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "id": "f4073c26-6798-4b57-a706-e1afcc941aa5",
+      "name": "Google Form Response Trigger",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2592,
+        96
+      ],
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "pAV6mqQ6ht77oYeM",
+          "name": "Google Sheets Trigger account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "69754f30-bffe-418e-8410-9d99b0f85a23",
+              "name": "passingScore",
+              "value": 32,
+              "type": "number"
+            },
+            {
+              "id": "b1ce1fa7-8296-4054-a5ca-dc5674f672e0",
+              "name": "courseTitle",
+              "value": "ปัญญาประดิษฐ์ทางธุรกิจ (Business Artificial Intelligence)",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "organizationName",
+              "value": "Mahasarakham Business School",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "certificateTitle",
+              "value": "Certificate of Completion",
+              "type": "string"
+            },
+            {
+              "id": "a04af769-1be8-4f06-a506-86c7202831b8",
+              "name": "totalQuestions",
+              "value": "40",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "fa7a813f-275f-459c-8f15-f4e51c669a31",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2048,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "participantName",
+              "value": "={{ $json['ชื่อ-นามสกุล(มีคำนำหน้า)'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "participantEmail",
+              "value": "={{ $json['Email'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "correctAnswers",
+              "value": "={{ $json['Score'] }}",
+              "type": "number"
+            },
+            {
+              "id": "id-4",
+              "name": "totalQuestions",
+              "value": "={{ $('Workflow Configuration').item.json.totalQuestions }}",
+              "type": "number"
+            },
+            {
+              "id": "id-6",
+              "name": "certificateId",
+              "value": "={{ 'Cert' + $now.format('yyyyMMdd') + '-' + Math.random().toString(36).substring(2, 8).toUpperCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "completionDate",
+              "value": "={{ $now.format('MMMM dd, yyyy') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6ae15c91-71f1-41d6-98e4-050fd6af6bd3",
+      "name": "Calculate Score",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1824,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.correctAnswers }}",
+              "rightValue": 32,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b12329ff-66dd-42a0-a106-c574fd8f7afe",
+      "name": "Check Score Threshold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1632,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-2",
+              "name": "participantName",
+              "value": "={{ $('Calculate Score').last().json.participantName }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "certificateId",
+              "value": "={{ $('Calculate Score').last().json.certificateId }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "completionDate",
+              "value": "={{ \n  new Date().toLocaleDateString('th-TH', { \n    year: 'numeric', \n    month: 'long', \n    day: 'numeric' \n  }) \n}}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "courseTitle",
+              "value": "={{ $('Workflow Configuration').last().json.courseTitle }}",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "organizationName",
+              "value": "={{ $('Workflow Configuration').last().json.organizationName }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "personalizedMessage",
+              "value": "=ยินดีด้วยนะคะคุณ {{ $('Calculate Score').last().json.participantName }}! ขอแสดงความยินดีที่คุณสอบผ่านหลักสูตรนี้ด้วยคะแนน{{ $json.correctAnswers }} คะแนน ทางเราภูมิใจในความตั้งใจของคุณมาก และขอให้คุณประสบความสำเร็จในการนำความรู้ไปใช้ต่อไปนะคะ",
+              "type": "string"
+            },
+            {
+              "id": "id-8",
+              "name": "scorePercentage",
+              "value": "={{ $('Calculate Score').last().json.correctAnswers }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b6e00701-5c06-4b3a-a55c-6352c0c3997f",
+      "name": "Prepare Certificate Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1168,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "html": "<style>\n  @page {\n    size: A4 landscape;\n    margin: 0 !important;\n  }\n  body, html {\n    margin: 0 !important;\n    padding: 0 !important;\n    width: 100%;\n    height: 100%;\n    overflow: hidden;\n  }\n</style>\n<div style=\"width: 297mm; height: 210mm; border: 20px solid #1a3a5a; padding: 15px; text-align: center; font-family: 'Sarabun', sans-serif; background: white; margin: 0; box-sizing: border-box; position: relative; overflow: hidden;\">\n    <div style=\"border: 4px solid #c5a059; height: 100%; padding: 40px 20px 60px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; align-items: center;\">\n        <div>\n            <img src=\"data:image/png;base64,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\" alt=\"[โลโก้คณะ]\" style=\"width: 100px; height: 100px; object-fit: contain; margin-bottom: 5px;\">\n            \n            <h1 style=\"color: #1a3a5a; font-size: 40px; margin: 0 0 5px 0;\">ใบประกาศนียบัตร</h1>\n            <p style=\"font-size: 18px; color: #555; margin: 0;\">มอบให้เพื่อแสดงว่า</p>\n        </div>\n        \n        <div>\n            <h2 style=\"color: #c5a059; font-size: 36px; border-bottom: 2px solid #eee; display: inline-block; padding: 0 60px; margin: 10px 0 20px 0;\">\n                {{ $json.participantName }}\n            </h2>\n            \n            <p style=\"font-size: 20px; margin: 0; line-height: 1.6; color: #333;\">\n                ได้ผ่านการทดสอบวัดความรู้ในรายวิชา<br>\n                <strong>\"ปัญญาประดิษฐ์ทางธุรกิจ (Business Artificial Intelligence)\"</strong><br>\n                ด้วยคะแนน <strong>{{ $json.scorePercentage }}</strong> จาก 40 คะแนน\n            </p>\n            \n            <p style=\"font-size: 14px; color: #888; margin-top: 15px;\">\n                วันที่สอบ: {{ $json.date || \"2 มีนาคม 2569\" }}<br>\n                เลขที่ใบประกาศ: {{ $json.certificateId || \"AI-2026-XXXX\" }}\n            </p>\n        </div>\n\n        <div>\n            <img src=\"data:image/jpeg;base64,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\" alt=\"[ลายเซ็น]\" style=\"width: 160px; height: 60px; object-fit: contain; border-bottom: 1px solid #333; margin-bottom: 5px;\">\n            \n            <div style=\"font-size: 16px; font-weight: bold; color: #1a3a5a;\">(คุณากร จันทร์เงิน)</div>\n            <div style=\"font-size: 14px; color: #666;\">ประธานวิชาปัญญาประดิษฐ์ทางธุรกิจ</div>\n            <div style=\"font-size: 12px; color: #999; margin-top: 5px;\">คณะการบัญชีและการจัดการ มหาวิทยาลัยมหาสารคาม</div>\n        </div>\n\n    </div>\n</div>"
+      },
+      "id": "5e91a1c6-bba1-4a91-9cb5-7916eb66780b",
+      "name": "Create Certificate HTML",
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -928,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "name": "={{ 'Certificate_' + $('Calculate Score').last().json.certificateId + '.pdf' }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "19BHIKnGe9umtOuFbrg571d9trjpSJNOq",
+          "mode": "list",
+          "cachedResultName": "certificate",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/19BHIKnGe9umtOuFbrg571d9trjpSJNOq"
+        },
+        "options": {
+          "simplifyOutput": false
+        }
+      },
+      "id": "ac29b2a8-2199-4ae9-aec5-9ccd89049767",
+      "name": "Upload to Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -448,
+        96
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "iTsWphpigwHPBSsA",
+          "name": "Google Drive account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "recipientEmail",
+              "value": "={{ $('Calculate Score').last().json.participantEmail }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "recipientName",
+              "value": "={{ $('Calculate Score').last().json.participantName }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "certificateUrl",
+              "value": "={{ $('Upload to Google Drive').last().json.webViewLink }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "emailSubject",
+              "value": "=🎉 Congratulations! Your {{ $('Workflow Configuration').last().json.courseTitle }} Certificate",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "emailBody",
+              "value": "=Dear {{ $('Calculate Score').last().json.participantName }},\n\nCongratulations on completing {{ $('Workflow Configuration').last().json.courseTitle }} with a score of {{ $('Calculate Score').item.json.correctAnswers }}!\n\nยินดีด้วยนะคะคุณ {{ $('Calculate Score').last().json.participantName }}! ขอแสดงความยินดีที่คุณสอบผ่านหลักสูตรนี้ด้วยคะแนน {{ $('Calculate Score').item.json.correctAnswers }} ทางเราภูมิใจในความตั้งใจของคุณมาก และขอให้คุณประสบความสำเร็จในการนำความรู้ไปใช้ต่อไปนะคะ\n\nYour certificate is attached to this email and also available at: {{ $('Upload to Google Drive').item.json.webViewLink }}\n\nCertificate ID: {{ $('Calculate Score').first().json.certificateId }}\n\nBest regards,\n{{ $('Workflow Configuration').first().json.organizationName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "2700972c-3fcf-4561-9a52-17b9bda84c78",
+      "name": "Prepare Email Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -224,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Prepare Email Data').last().json.recipientEmail }}",
+        "subject": "={{ $('Prepare Email Data').last().json.emailSubject }}",
+        "emailType": "text",
+        "message": "={{ $('Prepare Email Data').last().json.emailBody }}",
+        "options": {
+          "senderName": "={{ $('Workflow Configuration').last().json.organizationName }}"
+        }
+      },
+      "id": "3c1b78e7-e322-4c55-bc25-83b6b4549001",
+      "name": "Send Certificate Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "f69b64e0-758a-43ec-a513-718a8ebba512",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZXtyFlFuaGSHjjkc",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "Certificate_ID",
+              "value": "={{ $('Calculate Score').last().json.certificateId }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "Certificate_URL",
+              "value": "={{ $('Upload to Google Drive').last().json.webViewLink }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "Email_Sent_At",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "Status",
+              "value": "Completed",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "Participant_Name",
+              "value": "={{ $('Calculate Score').last().json.participantName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "81d110fa-1d90-45a1-aa6f-5a67db45a584",
+      "name": "Prepare Logging Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1BWkUZYY0nwSEvTb4g4UmHE3vhCVgHbRxnsCDjk3xEjg"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1800253358,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1BWkUZYY0nwSEvTb4g4UmHE3vhCVgHbRxnsCDjk3xEjg/edit#gid=1800253358"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "ชื่อ-นามสกุล(มีคำนำหน้า)"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Score",
+              "displayName": "Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ชื่อ-นามสกุล(มีคำนำหน้า)",
+              "displayName": "ชื่อ-นามสกุล(มีคำนำหน้า)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "คำในข้อใดเขียนสะกดคำได้ถูกต้อง? ",
+              "displayName": "คำในข้อใดเขียนสะกดคำได้ถูกต้อง? ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  \"แมววิ่งไล่จับหนู\" คำใดทำหน้าที่เป็น \"กริยา\" ของประโยค?  ",
+              "displayName": "  \"แมววิ่งไล่จับหนู\" คำใดทำหน้าที่เป็น \"กริยา\" ของประโยค?  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  ข้อใดคือพยัญชนะไทยที่มีรูปเหมือนกันแต่ต่างกันที่การ \"ม้วนหัว\"?  ",
+              "displayName": "  ข้อใดคือพยัญชนะไทยที่มีรูปเหมือนกันแต่ต่างกันที่การ \"ม้วนหัว\"?  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  คำว่า \"น้ำใจ\" จัดเป็นคำประเภทใด?  ",
+              "displayName": "  คำว่า \"น้ำใจ\" จัดเป็นคำประเภทใด?  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  สำนวน \"ขี่ช้างจับตั๊กแตน\" หมายถึงอะไร?  ",
+              "displayName": "  สำนวน \"ขี่ช้างจับตั๊กแตน\" หมายถึงอะไร?  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  ข้อใดเป็นคำลักษณนามของ \"ปากกา\"?  ",
+              "displayName": "  ข้อใดเป็นคำลักษณนามของ \"ปากกา\"?  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  คำว่า \"กนก\" อ่านว่าอย่างไร?  ",
+              "displayName": "  คำว่า \"กนก\" อ่านว่าอย่างไร?  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  \"พฤษภาคม\" มีจำนวนกี่พยางค์?  ",
+              "displayName": "  \"พฤษภาคม\" มีจำนวนกี่พยางค์?  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  ข้อใดคือคำตรงข้ามของคำว่า \"ขยัน\"?  ",
+              "displayName": "  ข้อใดคือคำตรงข้ามของคำว่า \"ขยัน\"?  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  คำราชาศัพท์ของคำว่า \"กิน\" สำหรับพระมหากษัตริย์คืออะไร?  ",
+              "displayName": "  คำราชาศัพท์ของคำว่า \"กิน\" สำหรับพระมหากษัตริย์คืออะไร?  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Certificate_ID",
+              "displayName": "Certificate_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Certificate_URL",
+              "displayName": "Certificate_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email_Sent_At",
+              "displayName": "Email_Sent_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Participant_Name",
+              "displayName": "Participant_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Score_Percentage",
+              "displayName": "Score_Percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e08683d5-5ba0-4dfd-a366-821764d449d1",
+      "name": "Log Certificate Status",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IqXq63g2yCzaPchf",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "outputFormat": "pdf",
+        "inputBinaryData": false,
+        "inputFileContent": "={{ $json.html }}",
+        "inputFilename": "={{$('Calculate Score').last().json.certificateId + '.html' }}",
+        "additionalOptions": "{\n  \"paperSize\": \"A4\",\n  \"orientation\": \"landscape\",\n  \"marginTop\": 0,\n  \"marginRight\": 0,\n  \"marginBottom\": 0,\n  \"marginLeft\": 0\n}"
+      },
+      "type": "@cloudconvert/n8n-nodes-cloudconvert.cloudConvert",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        96
+      ],
+      "id": "e81ddf7e-9f5b-4219-9bc2-b240a9310117",
+      "name": "CloudConvert",
+      "credentials": {
+        "cloudConvertOAuth2Api": {
+          "id": "LQlGiTiVUTLghy5s",
+          "name": "CloudConvert account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "keep": "lastItems"
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -2256,
+        96
+      ],
+      "id": "73301789-85f9-4433-9d4b-86cc802d01bf",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Prepare Email Data1').last().json.recipientEmail }}",
+        "subject": "={{ $('Prepare Email Data1').last().json.emailSubject }}",
+        "emailType": "text",
+        "message": "={{ $('Prepare Email Data1').last().json.emailBody }}",
+        "options": {
+          "senderName": "={{ $('Workflow Configuration').last().json.organizationName }}"
+        }
+      },
+      "id": "49949400-1ada-4d65-8862-070a3e965c6a",
+      "name": "Send Certificate Email1",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -1024,
+        352
+      ],
+      "webhookId": "f69b64e0-758a-43ec-a513-718a8ebba512",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qHRD1W0ujqAbaqIB",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "recipientEmail",
+              "value": "={{ $('Calculate Score').last().json.participantEmail }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "recipientName",
+              "value": "={{ $('Calculate Score').last().json.participantName }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "emailSubject",
+              "value": "=ส่งกำลังใจให้ค่ะคุณ {{ $('Calculate Score').last().json.participantName }} พยายามอีกนิดนะคะ!",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "emailBody",
+              "value": "=สวัสดีค่ะคุณ {{ $('Calculate Score').last().json.participantName }},\n\nก่อนอื่นเราต้องขอขอบคุณจากใจจริงที่คุณสละเวลามาร่วมทำแบบทดสอบกับเราในครั้งนี้ และขอชื่นชมในความตั้งใจของคุณมาก ๆ เลยค่ะ\n\nสำหรับผลคะแนนที่ออกมา คุณทำได้ {{ $('Calculate Score').last().json.correctAnswers }}คะแนน ซึ่งแม้ว่าครั้งนี้จะยังไม่ถึงเกณฑ์ สำหรับการรับเกียรติบัตร แต่ตัวเลขนี้ไม่ได้บอกว่าคุณไม่เก่งเลยนะคะ แต่มันเป็นเพียงจุดเริ่มต้นที่จะช่วยให้คุณรู้ว่าจุดไหนที่เราสามารถพัฒนาต่อได้อีกเพียงนิดเดียวเท่านั้นค่ะ\n\nเราอยากเป็นกำลังใจให้คุณลองทบทวนเนื้อหาดูอีกสักรอบนะคะ เราเชื่อมั่นเหลือเกินว่าด้วยความพยายามที่คุณมี คุณจะสามารถคว้าเกียรติบัตรมาครองได้อย่างแน่นอนในครั้งหน้าค่ะ\n\nอย่าเพิ่งท้อนะคะ ก้าวเล็ก ๆ ในวันนี้จะนำไปสู่ความสำเร็จที่ยิ่งใหญ่แน่นอน สู้ ๆ ค่ะ!\n\nด้วยรักและเป็นกำลังใจให้เสมอ,\nMahasarakham Business School",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "55b5b143-a57d-4b08-9d61-4c70edebd04a",
+      "name": "Prepare Email Data1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1376,
+        352
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Form Response Trigger": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Calculate Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Score": {
+      "main": [
+        [
+          {
+            "node": "Check Score Threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Score Threshold": {
+      "main": [
+        [
+          {
+            "node": "Prepare Certificate Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Email Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Certificate Data": {
+      "main": [
+        [
+          {
+            "node": "Create Certificate HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Certificate HTML": {
+      "main": [
+        [
+          {
+            "node": "CloudConvert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Prepare Email Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Email Data": {
+      "main": [
+        [
+          {
+            "node": "Send Certificate Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Certificate Email": {
+      "main": [
+        [
+          {
+            "node": "Prepare Logging Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Logging Data": {
+      "main": [
+        [
+          {
+            "node": "Log Certificate Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CloudConvert": {
+      "main": [
+        [
+          {
+            "node": "Upload to Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Email Data1": {
+      "main": [
+        [
+          {
+            "node": "Send Certificate Email1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8cd663dd-f332-4c25-84c3-6d4772e9d12d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3cda39b27640e40bb682928a0d3dab9f738605b2bda2bd4e12fb9d482b65e5eb"
+  },
+  "id": "JApa9eGRxG4qCWvw",
+  "tags": []
+}
